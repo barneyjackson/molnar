@@ -1,0 +1,59 @@
+{
+  "generator": "molnar 0.1.0",
+  "algorithm": {
+    "id": "squares",
+    "version": 1
+  },
+  "fingerprint": "707d1a8a2bfcc5c05c4a672aa1424c50a5b9170a61ef7e7c8abb1995937c496c",
+  "spec": {
+    "slug": "molnar-example-12",
+    "seed": "molnar-example-12",
+    "algorithm": "squares",
+    "width": 1200,
+    "height": 630,
+    "formats": [
+      "webp"
+    ],
+    "scale": 1,
+    "out": "docs/examples",
+    "name": "{slug}",
+    "motif": "order",
+    "density": 0.5,
+    "palette": {
+      "base": "ember",
+      "background": "#1c120d",
+      "ink": "#e9c9a8",
+      "accent": "#ff7a2f",
+      "invertedAccent": "#b04a14"
+    },
+    "invert": true,
+    "effects": {
+      "light": {
+        "strength": 0.8,
+        "angle": -30
+      },
+      "grain": {
+        "strength": 1
+      }
+    },
+    "watermark": {
+      "src": "docs/brand/molnar-dark.svg",
+      "position": "bottom-right",
+      "width": 0.09,
+      "opacity": 0.35,
+      "margin": 0.03,
+      "sha256": "0f30a645721a6a9165fcda8b5f5d61c02113dc359ef895d93945c32b45bc11c1"
+    },
+    "options": {
+      "columns": 9,
+      "rings": 7
+    }
+  },
+  "files": {
+    "webp": {
+      "path": "molnar-example-12.webp",
+      "sha256": "cf76cfa3bfd93cad7b85e18687410bed4096e27c7f37ef06a03b0ae83283e572",
+      "bytes": 265394
+    }
+  }
+}

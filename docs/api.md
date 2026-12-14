@@ -1,6 +1,6 @@
 # From code
 
-molnar's TypeScript API draws and writes images the same way the command line does.
+molnar's TypeScript API draws and writes images the same way the command line does. Until molnar is on npm, import it from a checkout beside your project, `'../molnar/src/index.ts'`, in place of `'molnar'`.
 
 ```ts
 import { flow, generateImage, parseImageSpec, renderSvg } from 'molnar'

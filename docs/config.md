@@ -43,6 +43,7 @@ discover: articles/*/index.md
 defaults:
   out: articles/{slug}
   name: hero
+  motif: any # each article's seed picks a motif
 
 images: # optional: overrides for discovered images, matched by slug
   - slug: why-cron-jobs-fail-silently

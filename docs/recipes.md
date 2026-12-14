@@ -7,13 +7,13 @@ molnar's output is deterministic and only rewritten when it changes, so the simp
 ```json
 {
   "scripts": {
-    "images": "molnar batch",
-    "images:check": "molnar batch --check"
+    "images": "node --conditions=molnar-source ../molnar/src/cli/main.ts batch",
+    "images:check": "node --conditions=molnar-source ../molnar/src/cli/main.ts batch --check"
   }
 }
 ```
 
-Run `pnpm images` after adding or changing an article, commit what it writes, and run `pnpm images:check` in CI. CI then needs neither sharp nor time to draw.
+These run molnar from a checkout beside your project, because molnar isn't on npm yet. Run `pnpm images` after adding or changing an article, commit what it writes, and run `pnpm images:check` in CI, after cloning molnar beside the project and running `pnpm install` in it. The check draws nothing, so it's quick.
 
 ## Astro
 
