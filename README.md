@@ -133,6 +133,24 @@ pnpm molnar batch path/to/images.json
 
 Each image accepts every option from the table above in its long form (`formats`, `out`, `palette`, `invert`, `effects`, `options`, ...). Image values override `defaults`. `palette`, `effects` and `options` merge one level deep. Paths, including `out`, are relative to the config file.
 
+### Discover images instead of listing them
+
+When every article lives in its own folder, let molnar find them. `discover` takes a glob, relative to the config file. Each match becomes an image named after the folder that holds it:
+
+```yaml
+discover: articles/*/index.md
+
+defaults:
+  out: articles/{slug}
+  name: hero
+
+images: # optional: overrides for discovered images, matched by slug
+  - slug: why-cron-jobs-fail-silently
+    motif: interrupted
+```
+
+A new article folder gets its image on the next `molnar batch`, and existing ones report `unchanged`. Images listed under `images` that no folder matches are still generated. A folder name that can't be a slug is an error that names the path.
+
 molnar validates the whole config before it draws anything, and reports every problem along with the image's position, for example `images.2.density: Too big: expected number to be <=1`.
 
 `molnar algorithms [-c molnar.config.yaml]` lists the available algorithms with their versions and motifs.

@@ -1,10 +1,16 @@
 import { existsSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
-import { dirname, join, resolve } from 'node:path'
+import { glob, readFile } from 'node:fs/promises'
+import { basename, dirname, join, resolve } from 'node:path'
 import { parse as parseYaml } from 'yaml'
 import { z } from 'zod'
 import { UsageError } from './errors.ts'
-import { describeIssues, imageSpecSchema, parseImageSpec, type ImageSpec } from './params.ts'
+import {
+  describeIssues,
+  imageSpecSchema,
+  parseImageSpec,
+  slugSchema,
+  type ImageSpec,
+} from './params.ts'
 
 export const configNames = ['molnar.config.yaml', 'molnar.config.yml', 'molnar.config.json']
 
@@ -14,9 +20,16 @@ const configSchema = z
     algorithms: z.record(z.string(), z.string().min(1)).default({}),
     /** Values every image starts from. */
     defaults: imageSpecSchema.partial().strict().default({}),
-    images: z.array(z.record(z.string(), z.unknown())).min(1, 'list at least one image'),
+    // A glob, relative to the config, whose matches each become an image named after the folder
+    // holding them: articles/*/index.md gives one image per article folder.
+    discover: z.string().min(1).optional(),
+    /** Images to generate; with `discover`, entries for discovered slugs override them. */
+    images: z.array(z.record(z.string(), z.unknown())).default([]),
   })
   .strict()
+  .refine((config) => config.discover !== undefined || config.images.length > 0, {
+    message: 'list images, or discover them with a glob such as articles/*/index.md',
+  })
 
 export interface BatchConfig {
   path: string
@@ -77,17 +90,43 @@ export async function loadConfig(path: string): Promise<BatchConfig> {
   const parsed = configSchema.safeParse(raw)
   if (!parsed.success) throw new UsageError(describeIssues(parsed.error.issues))
 
-  const { algorithms, defaults, images: rawImages } = parsed.data
+  const { algorithms, defaults, discover, images: listed } = parsed.data
+  const dir = dirname(path)
   const problems: string[] = []
   const images: ImageSpec[] = []
-  rawImages.forEach((image, i) => {
+  const add = (image: Record<string, unknown>, context: string) => {
     try {
-      images.push(parseImageSpec(mergeSpec(defaults, image), `images.${i}`))
+      images.push(parseImageSpec(mergeSpec(defaults, image), context))
     } catch (error) {
       if (!(error instanceof UsageError)) throw error
       problems.push(error.message)
     }
+  }
+
+  const overrides = new Map(listed.map((image, i) => [image.slug, i]))
+  const discovered = new Set<unknown>()
+  for (const match of discover === undefined ? [] : await discoverMatches(dir, discover)) {
+    const slug = basename(dirname(match))
+    const valid = slugSchema.safeParse(slug)
+    if (!valid.success) {
+      problems.push(`discover: ${match}: slug ${valid.error.issues[0]?.message}`)
+      continue
+    }
+    discovered.add(slug)
+    const i = overrides.get(slug)
+    add({ slug, ...(i === undefined ? {} : listed[i]) }, i === undefined ? '' : `images.${i}`)
+  }
+  listed.forEach((image, i) => {
+    if (!discovered.has(image.slug)) add(image, `images.${i}`)
   })
+
   if (problems.length > 0) throw new UsageError(problems.join('\n'))
-  return { path, dir: dirname(path), algorithms, images }
+  return { path, dir, algorithms, images }
+}
+
+/** Paths matching a discovery glob, relative to the config's folder, in a stable order. */
+async function discoverMatches(dir: string, pattern: string): Promise<string[]> {
+  const matches: string[] = []
+  for await (const match of glob(pattern, { cwd: dir })) matches.push(match.split('\\').join('/'))
+  return matches.toSorted()
 }

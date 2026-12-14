@@ -123,6 +123,58 @@ images:
   assert.match(result.stderr, /images\.0 and images\.1 both write .*hero\.png/)
 })
 
+function articles(dir: string, ...names: string[]): string {
+  for (const name of names) {
+    mkdirSync(join(dir, 'articles', name), { recursive: true })
+    writeFileSync(join(dir, 'articles', name, 'index.md'), '# draft\n')
+  }
+  return dir
+}
+
+const discovering = `
+discover: articles/*/index.md
+defaults:
+  out: articles/{slug}
+  name: hero
+  formats: [svg]
+images:
+  - slug: beta
+    motif: branching
+  - slug: listed-only
+    out: extra
+`
+
+test('discovers an image for each matching folder, with listed images as overrides', () => {
+  const dir = articles(project(discovering), 'alpha', 'beta')
+  const result = molnar(['batch'], dir)
+  assert.equal(result.status, 0, result.stderr)
+  const sidecar = (path: string) => JSON.parse(readFileSync(join(dir, path), 'utf8'))
+  assert.equal(sidecar('articles/alpha/hero.molnar.json').spec.motif, 'default')
+  assert.equal(sidecar('articles/beta/hero.molnar.json').spec.motif, 'branching')
+  assert.ok(existsSync(join(dir, 'extra', 'hero.svg')), 'listed images are generated too')
+  assert.match(result.stdout, /3 images: 3 written/)
+})
+
+test('a discovery that matches nothing is not an error', () => {
+  const dir = project('discover: articles/*/index.md\n')
+  const result = molnar(['batch'], dir)
+  assert.equal(result.status, 0, result.stderr)
+  assert.match(result.stdout, /0 images/)
+})
+
+test('names a discovered folder that cannot be a slug', () => {
+  const dir = articles(project(discovering), 'alpha', 'bad name')
+  const result = molnar(['batch'], dir)
+  assert.equal(result.status, 2)
+  assert.match(result.stderr, /discover: articles\/bad name\/index\.md: slug must start/)
+})
+
+test('a config needs images or a discovery', () => {
+  const result = molnar(['batch'], project('defaults:\n  formats: [svg]\n'))
+  assert.equal(result.status, 2)
+  assert.match(result.stderr, /list images, or discover them/)
+})
+
 test('explains a missing config', () => {
   const result = molnar(['batch'], tempDir())
   assert.equal(result.status, 2)

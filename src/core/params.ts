@@ -5,7 +5,7 @@ import { UsageError } from './errors.ts'
 export const formats = ['svg', 'png', 'webp'] as const
 export type Format = (typeof formats)[number]
 
-const slug = z
+export const slugSchema = z
   .string()
   .regex(
     /^[A-Za-z0-9][A-Za-z0-9._-]*$/,
@@ -29,7 +29,7 @@ const paletteOverrides = z
 /** Parameters common to every image, whichever algorithm draws it. */
 export const imageSpecSchema = z
   .object({
-    slug,
+    slug: slugSchema,
     /** Defaults to the slug, so renaming an article's seed is opt-in. */
     seed: z.string().min(1).optional(),
     /** Algorithm name, optionally pinned to a version: `flow@1`. */
