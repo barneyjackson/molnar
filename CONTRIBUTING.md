@@ -4,7 +4,7 @@ Bug reports, ideas for algorithms and pull requests are all welcome. Open an iss
 
 ## Setup
 
-molnar uses pnpm 12 and Node 22.18 or later. With Corepack, `corepack enable` picks up the pnpm version from `package.json`.
+molnar uses pnpm 12 and Node 22.18 or later. Install pnpm with `npm i -g pnpm@12`, or with Corepack 0.37 or later (`npm i -g corepack@latest`, then `corepack enable`): the Corepack bundled with Node 22 cannot start pnpm 12.
 
 ```bash
 pnpm install

@@ -27,7 +27,7 @@ That writes `hello-world.png` (2400 × 1260, for a 1200 × 630 card) and `hello-
 npx molnar generate hello-world -m branching -p paper -e vignette -e grain=0.3 -f png,webp -o public/og
 ```
 
-molnar needs Node 22.18 or later. In a project, install it with `pnpm add -D molnar`.
+molnar needs Node 22.18 or later, and is tested on macOS and Linux. In a project, install it with `pnpm add -D molnar`.
 
 ## A whole site
 

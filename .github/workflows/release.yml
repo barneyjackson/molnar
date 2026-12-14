@@ -1,8 +1,11 @@
 name: Release
 
+# Run by hand from the Actions tab for now. To release on every push to main once npm trusted
+# publishing is set up, add:
+#   push:
+#     branches: [main]
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
 
 concurrency: release
 
@@ -22,8 +25,8 @@ jobs:
           cache: pnpm
           registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
-      # With pending changesets this opens or updates a release pull request. Once that is merged,
-      # it publishes any version not yet on npm, with no token: npm trusts this workflow.
+      # With pending changesets this opens or updates a release pull request. Without them, it
+      # publishes any version not yet on npm, with no token: npm trusts this workflow.
       - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           publish: pnpm release
