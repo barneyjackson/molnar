@@ -1,0 +1,113 @@
+# Command line
+
+molnar has three commands:
+
+- `molnar generate <slug>` draws one image.
+- `molnar batch [config]` draws every image in a config file. See [Collections](config.md).
+- `molnar algorithms` lists the algorithms with their versions, motifs and drawing effects.
+
+It exits 0 on success, 2 for a usage error (a bad flag, config or spec), and 1 when drawing or writing fails, or when `batch --check` finds a stale image. `--debug` prints stack traces.
+
+## Generate one image
+
+```bash
+pnpm molnar generate why-cron-jobs-fail-silently
+```
+
+```
+written   why-cron-jobs-fail-silently.png
+written   why-cron-jobs-fail-silently.molnar.json
+```
+
+Pick the folder with `-o` and, if the slug won't do, the file name with `-n`:
+
+```bash
+pnpm molnar generate why-cron-jobs-fail-silently -o public/og -n cron -f png,webp
+```
+
+The slug is the seed, so the same article always gets the same picture. Run it again and both files are reported as `unchanged`.
+
+| Option                        | Default       | Meaning                                                                            |
+| ----------------------------- | ------------- | ---------------------------------------------------------------------------------- |
+| `--seed <seed>`               | the slug      | Seed string. Set it to keep a picture when renaming a slug.                        |
+| `-a, --algorithm <name>`      | `flow`        | `flow` or `squares`. Pin a version with `name@1`.                                  |
+| `-m, --motif <motif>`         | the first     | Variant of the algorithm, or `any` to let the seed pick. See [Motifs](#motifs).    |
+| `-d, --density <0-1>`         | `0.5`         | How many lines are drawn.                                                          |
+| `-W, --width`, `-H, --height` | `1200`, `630` | Artwork size in CSS pixels. 1200 × 630 suits Open Graph cards.                     |
+| `-f, --format <list>`         | `png`         | Comma-separated: `svg`, `png`, `webp`.                                             |
+| `--scale <n>`                 | `2`           | Pixel density of PNG and WebP. `2` renders 1200 × 630 at 2400 × 1260.              |
+| `-o, --out <dir>`             | `.`           | Folder to write into, created if missing. May use `{slug}` and `{algorithm}`.      |
+| `-n, --name <name>`           | `{slug}`      | File name without an extension. molnar adds one per format.                        |
+| `-p, --palette <name>`        | `faro`        | Named palette. See [Palettes](#palettes).                                          |
+| `--accent <hex>`              |               | Replace the palette's accent colour.                                               |
+| `-i, --invert`                |               | Swap background and ink: dark lines on a light ground.                             |
+| `--watermark <file>`          |               | SVG drawn small and faint in the bottom-right corner. See [Watermark](#watermark). |
+| `-e, --effect <name[=0-1]>`   |               | Effect to apply, optionally with a strength. See [Effects](#effects). Repeatable.  |
+| `--option <key=value>`        |               | Algorithm-specific option. Repeatable.                                             |
+| `--force`                     |               | Rewrite files even when nothing changed.                                           |
+
+molnar draws no text. Article titles belong in your HTML and metadata.
+
+### Palettes
+
+| Palette     | Picture                                                                    |
+| ----------- | -------------------------------------------------------------------------- |
+| `faro`      | Paper-white lines on near-black, with a beacon-yellow accent. The default. |
+| `paper`     | Plotter ink on cream paper, with a red pen for the accent.                 |
+| `blueprint` | Pale lines on deep blue, like a drawing office print.                      |
+| `mono`      | Grey on black, with white picked out.                                      |
+| `ember`     | Warm lines on a burnt ground, with an orange accent.                       |
+
+`--invert` swaps a palette's ground and lines, and switches to an accent made for the lighter ground. `--accent` replaces the accent; in a config, `palette: { base: paper, ink: '#333333' }` overrides any colour.
+
+### Motifs
+
+`flow` has four variants, and draws `default` unless told otherwise. With `--motif any`, the seed picks one of the four, so a collection varies on its own while each image stays the same.
+
+| Motif         | Picture                                                             |
+| ------------- | ------------------------------------------------------------------- |
+| `default`     | One slow current. Long sweeping lines that crowd and part.          |
+| `branching`   | Strands that braid, merge and split, like tributaries.              |
+| `interrupted` | The flow is severed into two or three sub-flows that almost touch.  |
+| `connected`   | Turbulent on the left, settling into one calm current on the right. |
+
+`--option threads=<0-12>` sets how many lines are picked out in the accent colour (default 2).
+
+### Effects
+
+Effects are off unless you ask for them. Each takes a strength from 0 to 1 (default 0.5), and some take settings.
+
+```bash
+pnpm molnar generate hello -e vignette                    # default strength
+pnpm molnar generate hello -e focus=0.8 -e focus.style=point
+pnpm molnar generate hello -e perspective=1 -e focus=0.7 -e 'focus.at=[0.5,0.75]' -e grain=0.3
+```
+
+| Effect        | What it does                                                                | Settings                                                                                          |
+| ------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `vignette`    | Edges fade into the background.                                             |                                                                                                   |
+| `focus`       | Depth of field: a band (tilt-shift) or a point stays sharp, the rest blurs. | `style`: `band` or `point`. `at`: `[x, y]` as fractions. `angle`: band tilt. `size`: sharp width. |
+| `light`       | Light falls across the picture from one side.                               | `angle`: where it comes from, in degrees clockwise from the top.                                  |
+| `glow`        | Lines bloom: halos on a dark ground, ink bleed on a light one.              |                                                                                                   |
+| `grain`       | Fine seeded film grain.                                                     |                                                                                                   |
+| `perspective` | The drawing lies on a plane tilted away from you. Lines thin with distance. |                                                                                                   |
+| `pressure`    | Pen pressure: weight and ink wander, and the pen skips now and then.        |                                                                                                   |
+
+Settings you leave out, such as where the focus band sits, are chosen by the seed and recorded in the sidecar. The first five finish the drawing and work with any algorithm. `perspective` and `pressure` change how lines are drawn, so they need an algorithm that supports them; `molnar algorithms` lists which do.
+
+Blur, glow and grain add work and bytes. An image with every effect takes several seconds at 2×, and grain in particular makes PNG and WebP files larger.
+
+### Watermark
+
+`--watermark faro-sh.svg` draws an SVG small and faint in a corner, over the artwork and every effect, so an image carries your name wherever it ends up. The file needs a `viewBox`, which sets its proportions. In a config, it takes settings:
+
+```yaml
+watermark:
+  src: brand/faro-sh-light.svg # relative to the config file
+  position: bottom-right # or bottom-left, top-right, top-left
+  width: 0.09 # share of the image width
+  opacity: 0.35
+  margin: 0.03 # share of the short side, from each edge
+```
+
+`watermark: false` on one image turns off a watermark set in `defaults`. The sidecar records the file's path and a hash of its contents, so replacing the file regenerates every image that uses it. The watermark keeps its own colours, so pick a light or dark version to suit the palette.

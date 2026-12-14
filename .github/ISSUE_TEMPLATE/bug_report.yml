@@ -1,0 +1,25 @@
+name: Bug report
+description: molnar did something wrong or failed.
+labels: [bug]
+body:
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and config
+      description: The command you ran, and the config file if it was `molnar batch`.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Output of `molnar --version` and `node --version`, and your OS.
+    validations:
+      required: true

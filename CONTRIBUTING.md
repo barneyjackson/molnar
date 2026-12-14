@@ -1,0 +1,27 @@
+# Contributing
+
+Bug reports, ideas for algorithms and pull requests are all welcome. Open an issue first for anything large, so we can agree on the shape before you build it.
+
+## Setup
+
+molnar uses pnpm 12 and Node 22.18 or later. With Corepack, `corepack enable` picks up the pnpm version from `package.json`.
+
+```bash
+pnpm install
+pnpm molnar …      # run the CLI from the TypeScript sources, no build needed
+pnpm test          # node --test, runs the TypeScript sources directly
+pnpm test:golden   # refresh reference image hashes after an intended visual change
+pnpm lint          # oxlint + prettier
+pnpm typecheck
+pnpm build         # compiles to dist/
+```
+
+The golden tests fail when an algorithm draws something different for the same inputs. If the change is intended, bump the algorithm's `version` first, so existing images are known to be stale, then refresh the hashes.
+
+## Adding an algorithm
+
+Algorithms live in `src/algorithms/`. [docs/algorithms.md](docs/algorithms.md) covers the interface, the determinism rules and the golden tests a new one needs.
+
+## Pull requests
+
+Keep each pull request to one change, with its tests. `pnpm lint`, `pnpm typecheck` and `pnpm test` must pass.

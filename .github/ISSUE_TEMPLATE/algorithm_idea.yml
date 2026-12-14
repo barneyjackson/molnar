@@ -1,0 +1,16 @@
+name: Algorithm or motif idea
+description: Propose a new algorithm, motif, palette or effect.
+labels: [idea]
+body:
+  - type: textarea
+    id: picture
+    attributes:
+      label: The picture
+      description: What it would draw. Sketches, references and links to artworks help.
+    validations:
+      required: true
+  - type: textarea
+    id: approach
+    attributes:
+      label: How it might be drawn
+      description: Optional. The technique, if you have one in mind.
