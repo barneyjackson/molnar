@@ -18,6 +18,8 @@ pnpm build         # compiles to dist/
 
 The golden tests fail when an algorithm draws something different for the same inputs. If the change is intended, bump the algorithm's `version` first, so existing images are known to be stale, then refresh the hashes.
 
+The wordmark in `docs/brand/` is generated: `pnpm brand` outlines it from IBM Plex Mono, and a test fails if the committed files fall out of date.
+
 ## Adding an algorithm
 
 Algorithms live in `src/algorithms/`. [docs/algorithms.md](docs/algorithms.md) covers the interface, the determinism rules and the golden tests a new one needs.

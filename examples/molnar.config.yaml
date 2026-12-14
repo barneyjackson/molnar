@@ -5,6 +5,7 @@ defaults:
   out: out/{slug}
   name: hero
   formats: [png, webp]
+  watermark: ../docs/brand/molnar-light.svg
 
 images:
   - slug: why-cron-jobs-fail-silently
