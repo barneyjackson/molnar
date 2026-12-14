@@ -1,9 +1,6 @@
 # Example batch config: `molnar batch examples/molnar.config.yaml`
 # Paths are relative to this file.
 
-algorithms:
-  squares: ./algorithms/molnar-squares.ts
-
 defaults:
   out: out/{slug}
   name: hero

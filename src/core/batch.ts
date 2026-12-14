@@ -16,24 +16,15 @@ export interface BatchOptions {
   onImage?: (result: BatchImageResult) => void
 }
 
-/** A registry with the built-ins plus the config's own algorithms. */
-export async function configRegistry(config: Pick<BatchConfig, 'dir' | 'algorithms'>) {
-  const registry = new AlgorithmRegistry(config.dir)
-  for (const [name, specifier] of Object.entries(config.algorithms)) {
-    await registry.register(specifier, name)
-  }
-  return registry
-}
-
 /** Generates every image in a config, refusing configs where two images share an output file. */
 export async function runBatch(
   config: BatchConfig,
   { force = false, onImage }: BatchOptions = {},
 ): Promise<BatchImageResult[]> {
-  const registry = await configRegistry(config)
+  const registry = new AlgorithmRegistry()
   const owners = new Map<string, number>()
   for (const [i, spec] of config.images.entries()) {
-    const algorithm = await registry.resolve(spec.algorithm)
+    const algorithm = registry.resolve(spec.algorithm)
     const { files, sidecar } = outputPaths(
       spec,
       { slug: spec.slug, algorithm: algorithm.id },

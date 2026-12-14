@@ -1,7 +1,7 @@
 import type { Command } from 'commander'
 import { generateImage } from '../../core/generate.ts'
 import { parseImageSpec } from '../../core/params.ts'
-import { AlgorithmRegistry } from '../../core/registry.ts'
+import { builtinAlgorithms } from '../../core/registry.ts'
 import { UsageError } from '../../core/errors.ts'
 import { displayPath } from '../display.ts'
 
@@ -88,7 +88,7 @@ export function registerGenerate(program: Command): void {
     .option('--seed <seed>', 'seed string (default: the slug)')
     .option(
       '-a, --algorithm <name>',
-      'built-in name, file path or package, optionally pinned: name@version',
+      `algorithm to draw with: ${builtinAlgorithms.map((a) => a.id).join(', ')}; pin a version with name@1`,
     )
     .option(
       '-m, --motif <motif>',
@@ -136,12 +136,7 @@ export function registerGenerate(program: Command): void {
         effects: parseEffects(flags.effect),
         options: parseOptions(flags.option),
       })
-      const cwd = process.cwd()
-      const files = await generateImage(spec, {
-        registry: new AlgorithmRegistry(cwd),
-        cwd,
-        force: flags.force,
-      })
+      const files = await generateImage(spec, { cwd: process.cwd(), force: flags.force })
       for (const file of files) console.log(`${file.status.padEnd(9)} ${displayPath(file.path)}`)
     })
 }

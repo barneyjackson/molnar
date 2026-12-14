@@ -41,7 +41,7 @@ The slug is the seed, so the same article always gets the same picture. Run it a
 | Option                        | Default       | Meaning                                                                            |
 | ----------------------------- | ------------- | ---------------------------------------------------------------------------------- |
 | `--seed <seed>`               | the slug      | Seed string. Set it to keep a picture when renaming a slug.                        |
-| `-a, --algorithm <name>`      | `flow`        | Built-in name, file path or package. Pin a version with `name@1`.                  |
+| `-a, --algorithm <name>`      | `flow`        | `flow` or `squares`. Pin a version with `name@1`.                                  |
 | `-m, --motif <motif>`         | the first     | Variant of the algorithm, or `any` to let the seed pick. See [Motifs](#motifs).    |
 | `-d, --density <0-1>`         | `0.5`         | How many lines are drawn.                                                          |
 | `-W, --width`, `-H, --height` | `1200`, `630` | Artwork size in CSS pixels. 1200 × 630 suits Open Graph cards.                     |
@@ -116,9 +116,6 @@ watermark:
 List the images in `molnar.config.yaml` (or `.yml`, or `.json`) and run `molnar batch`:
 
 ```yaml
-algorithms: # optional: extra algorithms by name, relative to this file
-  squares: ./algorithms/molnar-squares.ts
-
 defaults: # applied to every image
   out: src/articles/{slug}
   name: hero
@@ -221,46 +218,19 @@ images:
 
 The article then references its hero image like any other: `hero: ./hero.png`. Astro's image pipeline resizes it and converts it to WebP. A 2× PNG gives it enough pixels for high-density screens. The images are deterministic and only rewritten when they change, so you can commit them and skip generating in CI.
 
-## Bring your own algorithm
+## Algorithms
 
-An algorithm is a module whose default export draws an SVG:
-
-```ts
-// algorithms/stripes.ts
-import { defineAlgorithm, el, svgDocument } from 'molnar'
-
-export default defineAlgorithm({
-  id: 'stripes',
-  version: 1,
-  description: 'Seeded vertical stripes.',
-  motifs: ['plain'],
-  render: ({ width, height, rng, palette }) =>
-    svgDocument(width, height, [
-      el('rect', { width, height, fill: palette.background }),
-      ...Array.from({ length: 12 }, () =>
-        el('rect', { x: rng.float(0, width), width: 2, height, fill: palette.accent }),
-      ),
-    ]),
-})
-```
-
-```bash
-pnpm molnar generate hello --algorithm ./algorithms/stripes.ts
-```
-
-TypeScript files load directly, through Node's type stripping. Use only [erasable syntax](https://nodejs.org/api/typescript.html#type-stripping). [docs/algorithms.md](docs/algorithms.md) covers the interface, options, determinism rules, versioning and the utilities molnar exports. [examples/algorithms/molnar-squares.ts](examples/algorithms/molnar-squares.ts) is a complete example.
+`flow` draws the lines above. `squares` is a homage to Molnár's (Dés)Ordres: concentric squares that drift from order into disorder. Algorithms live in molnar's source and are picked by name; molnar never loads code from a file or package. [docs/algorithms.md](docs/algorithms.md) explains how to add one.
 
 ## From code
 
 ```ts
-import { AlgorithmRegistry, flow, generateImage, parseImageSpec, renderSvg } from 'molnar'
+import { flow, generateImage, parseImageSpec, renderSvg } from 'molnar'
 
 const svg = await renderSvg(parseImageSpec({ slug: 'hello-world', motif: 'connected' }), flow)
 
-const cwd = process.cwd()
 await generateImage(parseImageSpec({ slug: 'hello-world', out: 'public/og' }), {
-  registry: new AlgorithmRegistry(cwd),
-  cwd,
+  cwd: process.cwd(),
 })
 ```
 

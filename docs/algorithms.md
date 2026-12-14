@@ -1,16 +1,27 @@
-# Writing an algorithm
+# Adding an algorithm
 
-An algorithm is an ES module whose default export (or `algorithm` export) satisfies the `Algorithm` interface. molnar handles parameters, seeding, palettes, file formats, metadata and idempotency. The algorithm only draws.
+molnar's algorithms live in its source, in `src/algorithms/<id>/`. molnar never loads code from a config file, a path or a package at runtime: you pick an algorithm by name, from the ones built in. To add one, open a pull request.
+
+molnar handles parameters, seeding, palettes, file formats, metadata and idempotency. An algorithm only draws.
+
+1. Create `src/algorithms/<id>/index.ts`. `squares` is the smallest complete example. `flow` shows noise fields, drawing effects and options.
+2. Add it to `builtinAlgorithms` in `src/core/registry.ts`.
+3. Add golden fixtures for it in `test/golden.test.ts`, then run `pnpm test:golden`.
+4. List it under Algorithms in the README.
 
 ```ts
-import { defineAlgorithm, el, polyline, svgDocument, type Point } from 'molnar'
+// src/algorithms/horizon/index.ts
 import { z } from 'zod'
+import { defineAlgorithm } from '../../core/algorithm.ts'
+import { el, polyline, svgDocument, type Point } from '../../lib/svg.ts'
 
-const options = z.object({
-  lines: z.int().min(1).max(200).default(40),
-})
+const options = z
+  .object({
+    lines: z.int().min(1).max(200).default(40),
+  })
+  .strict()
 
-export default defineAlgorithm<z.output<typeof options>>({
+export const horizon = defineAlgorithm<z.output<typeof options>>({
   id: 'horizon',
   version: 1,
   description: 'Stacked horizon lines that wobble more towards the top.',
@@ -34,18 +45,10 @@ export default defineAlgorithm<z.output<typeof options>>({
 })
 ```
 
-Use it by path, by package name, or by a name registered in a config file:
+Once it's registered, it's used by name:
 
 ```bash
-molnar generate my-slug --algorithm ./algorithms/horizon.ts --motif restless --option lines=60
-```
-
-```yaml
-algorithms:
-  horizon: ./algorithms/horizon.ts
-images:
-  - slug: my-slug
-    algorithm: horizon@1
+pnpm molnar generate my-slug --algorithm horizon --motif restless --option lines=60
 ```
 
 ## The interface
@@ -99,13 +102,13 @@ The same inputs must produce the same bytes. Concretely:
 
 Bump `version` whenever the same inputs would draw a different picture. That includes bug fixes and dependency upgrades that change output. The version is part of each image's fingerprint, so a bump regenerates existing images on the next run. Anyone who pinned `name@1` gets a clear error rather than a quietly different picture.
 
-Keep a golden test for each algorithm: render a few fixed specs and compare hashes, as `test/golden.test.ts` does. It turns "did that refactor change the artwork?" into a failing test.
+Keep a golden test for each algorithm: render a few fixed specs and compare hashes, in `test/golden.test.ts`. It turns "did that refactor change the artwork?" into a failing test.
 
 ## Utilities
 
-molnar exports the building blocks its own algorithm uses:
+The building blocks in `src/lib/`, which the built-in algorithms use:
 
-| Export                                                         | Purpose                                                                             |
+| Function                                                       | Purpose                                                                             |
 | -------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | `createRng(seed)`                                              | sfc32 PRNG: `next`, `float`, `int`, `chance`, `pick`, `shuffle`, `gaussian`, `fork` |
 | `createNoise(rng)`, `fbm(noise, x, y, options)`                | Seeded 2D simplex noise and fractal sums of it                                      |
@@ -116,15 +119,4 @@ molnar exports the building blocks its own algorithm uses:
 | `simplify`                                                     | Ramer–Douglas–Peucker polyline simplification                                       |
 | `PointIndex`                                                   | Spatial index for "is anything within d of here?" queries                           |
 | `el`, `polyline`, `polygon`, `svgDocument`, `fmt`, `escapeXml` | Deterministic SVG building                                                          |
-| `palettes`, `paletteRoles`                                     | The named palettes and their colour roles                                           |
-
-## Distributing an algorithm
-
-Publish it as a package whose default export is the algorithm. Users install it next to molnar and refer to it by package name:
-
-```bash
-pnpm add -D molnar molnar-algorithm-horizon
-molnar generate my-slug --algorithm molnar-algorithm-horizon
-```
-
-Declare `molnar` as a peer dependency. Packages in `node_modules` must ship JavaScript, because Node does not strip types there.
+| `palettes`, `paletteRoles` (`src/lib/palette.ts`)              | The named palettes and their colour roles                                           |

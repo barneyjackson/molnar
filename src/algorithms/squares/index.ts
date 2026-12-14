@@ -1,23 +1,24 @@
 /**
- * An example of bringing your own algorithm: a small homage to Vera Molnár's (Dés)Ordres
- * (1974), concentric squares on a grid that drift further from order as they go.
+ * A small homage to Vera Molnár's (Dés)Ordres (1974): concentric squares on a grid that drift
+ * further from order as they go. Also the smallest complete algorithm, for anyone adding one.
  *
- *   molnar generate my-slug --algorithm ./examples/algorithms/molnar-squares.ts
- *
- * Everything it needs comes from molnar's public API; zod is just one way to declare options.
+ *   molnar generate my-slug --algorithm squares
  */
-import { defineAlgorithm, el, polyline, svgDocument, type Point } from 'molnar'
 import { z } from 'zod'
+import { defineAlgorithm } from '../../core/algorithm.ts'
+import { el, polyline, svgDocument, type Point } from '../../lib/svg.ts'
 
-const options = z.object({
-  /** Squares across; rows follow from the aspect ratio. */
-  columns: z.int().min(1).max(40).default(9),
-  /** Concentric squares per cell. */
-  rings: z.int().min(1).max(20).default(7),
-})
+const options = z
+  .object({
+    /** Squares across; rows follow from the aspect ratio. */
+    columns: z.int().min(1).max(40).default(9),
+    /** Concentric squares per cell. */
+    rings: z.int().min(1).max(20).default(7),
+  })
+  .strict()
 
-export default defineAlgorithm<z.output<typeof options>>({
-  id: 'molnar-squares',
+export const squares = defineAlgorithm<z.output<typeof options>>({
+  id: 'squares',
   version: 1,
   description: 'Concentric squares drifting from order to disorder, after Vera Molnár.',
   motifs: ['drift', 'order'],

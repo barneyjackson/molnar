@@ -5,7 +5,7 @@ import { encode } from './encode.ts'
 import { fingerprint, recordedSpec, sha256, type Metadata } from './metadata.ts'
 import { outputPaths } from './output.ts'
 import type { Format, ImageSpec } from './params.ts'
-import type { AlgorithmRegistry } from './registry.ts'
+import { AlgorithmRegistry } from './registry.ts'
 import { drawSvg, resolveSpec } from './render.ts'
 
 export interface GeneratedFile {
@@ -15,8 +15,10 @@ export interface GeneratedFile {
 }
 
 export interface GenerateOptions {
-  registry: AlgorithmRegistry
+  /** Relative paths in the spec, outputs included, resolve from here. */
   cwd: string
+  /** The algorithms to draw with; the built-ins unless given. */
+  registry?: AlgorithmRegistry
   /** Rewrite every file even when nothing has changed. */
   force?: boolean
 }
@@ -45,9 +47,9 @@ async function writeAtomic(path: string, data: string | Buffer): Promise<void> {
  */
 export async function generateImage(
   spec: ImageSpec,
-  { registry, cwd, force = false }: GenerateOptions,
+  { registry = new AlgorithmRegistry(), cwd, force = false }: GenerateOptions,
 ): Promise<GeneratedFile[]> {
-  const algorithm = await registry.resolve(spec.algorithm)
+  const algorithm = registry.resolve(spec.algorithm)
   const { files: paths, sidecar: metaPath } = outputPaths(
     spec,
     { slug: spec.slug, algorithm: algorithm.id },

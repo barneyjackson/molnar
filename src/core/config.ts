@@ -16,8 +16,6 @@ export const configNames = ['molnar.config.yaml', 'molnar.config.yml', 'molnar.c
 
 const configSchema = z
   .object({
-    /** Extra algorithms by name: a file path (relative to the config) or a package. */
-    algorithms: z.record(z.string(), z.string().min(1)).default({}),
     /** Values every image starts from. */
     defaults: imageSpecSchema.partial().strict().default({}),
     // A glob, relative to the config, whose matches each become an image named after the folder
@@ -35,7 +33,6 @@ export interface BatchConfig {
   path: string
   /** Relative paths in the config, outputs included, resolve from here. */
   dir: string
-  algorithms: Record<string, string>
   images: ImageSpec[]
 }
 
@@ -90,7 +87,7 @@ export async function loadConfig(path: string): Promise<BatchConfig> {
   const parsed = configSchema.safeParse(raw)
   if (!parsed.success) throw new UsageError(describeIssues(parsed.error.issues))
 
-  const { algorithms, defaults, discover, images: listed } = parsed.data
+  const { defaults, discover, images: listed } = parsed.data
   const dir = dirname(path)
   const problems: string[] = []
   const images: ImageSpec[] = []
@@ -121,7 +118,7 @@ export async function loadConfig(path: string): Promise<BatchConfig> {
   })
 
   if (problems.length > 0) throw new UsageError(problems.join('\n'))
-  return { path, dir, algorithms, images }
+  return { path, dir, images }
 }
 
 /** Paths matching a discovery glob, relative to the config's folder, in a stable order. */

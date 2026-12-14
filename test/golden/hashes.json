@@ -6,6 +6,6 @@
   "connected": "flow@1:744cf8e2c72aa4edfb4c7647d05a6cb152c8d8b381cadd65b5ecb78aba86212b",
   "effects": "flow@1:45d22fd5292d1c6b5608d91b11fc8887d956cf482c291ba047f1b7caefb3ef06",
   "square": "flow@1:30b4bf904f4742c8094607fb91954a6bb7ed5a3b22e9335e495eb0807d678b2e",
-  "molnar-squares": "molnar-squares@1:27a2165cbb5d295e6203a45a05e2dcd0cb86157560c66a17551bcf521b54045d",
-  "watermark": "molnar-squares@1:fe07e64bd64c80690190379c653b93a9cd98129b4286ba6fe7990b91503459ef"
+  "squares": "squares@1:27a2165cbb5d295e6203a45a05e2dcd0cb86157560c66a17551bcf521b54045d",
+  "watermark": "squares@1:fe07e64bd64c80690190379c653b93a9cd98129b4286ba6fe7990b91503459ef"
 }

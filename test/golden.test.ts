@@ -4,7 +4,8 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { flow } from '../src/algorithms/flow/index.ts'
-import { loadAlgorithm, type AnyAlgorithm } from '../src/core/registry.ts'
+import { squares } from '../src/algorithms/squares/index.ts'
+import type { AnyAlgorithm } from '../src/core/registry.ts'
 import { parseImageSpec, type ImageSpecInput } from '../src/core/params.ts'
 import { renderSvg } from '../src/core/render.ts'
 import { repoRoot } from './helpers.ts'
@@ -16,8 +17,6 @@ import { repoRoot } from './helpers.ts'
  */
 const goldenPath = join(repoRoot, 'test/golden/hashes.json')
 const update = process.env.MOLNAR_UPDATE_GOLDEN === '1'
-
-const squares = await loadAlgorithm('./examples/algorithms/molnar-squares.ts', repoRoot)
 
 const fixtures: [name: string, algorithm: AnyAlgorithm, spec: ImageSpecInput][] = [
   ['default', flow, { slug: 'golden-flow', motif: 'default' }],
@@ -44,11 +43,11 @@ const fixtures: [name: string, algorithm: AnyAlgorithm, spec: ImageSpecInput][] 
     },
   ],
   ['square', flow, { slug: 'golden-square', motif: 'default', width: 600, height: 600 }],
-  ['molnar-squares', squares, { slug: 'golden-squares', algorithm: 'molnar-squares' }],
+  ['squares', squares, { slug: 'golden-squares', algorithm: 'squares' }],
   [
     'watermark',
     squares,
-    { slug: 'golden-squares', algorithm: 'molnar-squares', watermark: 'test/golden/mark.svg' },
+    { slug: 'golden-squares', algorithm: 'squares', watermark: 'test/golden/mark.svg' },
   ],
 ]
 

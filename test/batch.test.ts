@@ -1,15 +1,8 @@
 import assert from 'node:assert/strict'
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  symlinkSync,
-  writeFileSync,
-} from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { molnar, repoRoot, tempDir } from './helpers.ts'
+import { molnar, tempDir } from './helpers.ts'
 
 function project(config: string, name = 'molnar.config.yaml'): string {
   const dir = tempDir()
@@ -18,8 +11,6 @@ function project(config: string, name = 'molnar.config.yaml'): string {
 }
 
 const config = `
-algorithms:
-  squares: ./algorithms/molnar-squares.ts
 defaults:
   out: articles/{slug}
   name: hero
@@ -39,21 +30,8 @@ images:
       columns: 5
 `
 
-/** A project with its own algorithm, and molnar and zod installed as they would be by pnpm. */
-function withSquares(dir: string): string {
-  mkdirSync(join(dir, 'node_modules'))
-  symlinkSync(repoRoot, join(dir, 'node_modules', 'molnar'))
-  symlinkSync(join(repoRoot, 'node_modules', 'zod'), join(dir, 'node_modules', 'zod'))
-  mkdirSync(join(dir, 'algorithms'))
-  copyFileSync(
-    join(repoRoot, 'examples/algorithms/molnar-squares.ts'),
-    join(dir, 'algorithms/molnar-squares.ts'),
-  )
-  return dir
-}
-
 test('generates every image in the config found in the working directory', () => {
-  const dir = withSquares(project(config))
+  const dir = project(config)
   const result = molnar(['batch'], dir)
   assert.equal(result.status, 0, result.stderr)
   for (const slug of ['first-post', 'second-post', 'squares-post']) {
@@ -64,7 +42,7 @@ test('generates every image in the config found in the working directory', () =>
 })
 
 test('images inherit defaults and override them', () => {
-  const dir = withSquares(project(config))
+  const dir = project(config)
   molnar(['batch'], dir)
   const meta = (slug: string) =>
     JSON.parse(readFileSync(join(dir, 'articles', slug, 'hero.molnar.json'), 'utf8'))
@@ -72,12 +50,12 @@ test('images inherit defaults and override them', () => {
   assert.equal(meta('first-post').spec.palette.accent, '#4fb0de')
   assert.equal(meta('second-post').spec.palette.ink, '#cccccc')
   assert.equal(meta('second-post').spec.palette.accent, '#4fb0de')
-  assert.equal(meta('squares-post').algorithm.id, 'molnar-squares')
+  assert.equal(meta('squares-post').algorithm.id, 'squares')
   assert.equal(meta('squares-post').spec.options.columns, 5)
 })
 
 test('a repeat batch leaves everything unchanged', () => {
-  const dir = withSquares(project(config))
+  const dir = project(config)
   molnar(['batch'], dir)
   const result = molnar(['batch'], dir)
   assert.equal(result.status, 0, result.stderr)
@@ -187,9 +165,11 @@ test('rejects unknown keys at the top level', () => {
   assert.match(result.stderr, /image/)
 })
 
-test('lists algorithms registered in a config', () => {
-  const dir = withSquares(project(config))
-  const result = molnar(['algorithms', '--config', 'molnar.config.yaml'], dir)
-  assert.equal(result.status, 0, result.stderr)
-  assert.match(result.stdout, /squares\s+v1\s+drift, order/)
+test('a config cannot load algorithms from files', () => {
+  const dir = project('algorithms:\n  mine: ./mine.ts\nimages:\n  - slug: x\n    algorithm: mine\n')
+  writeFileSync(join(dir, 'mine.ts'), 'throw new Error("imported")\n')
+  const result = molnar(['batch'], dir)
+  assert.equal(result.status, 2)
+  assert.match(result.stderr, /algorithms/)
+  assert.doesNotMatch(result.stderr, /imported/)
 })
