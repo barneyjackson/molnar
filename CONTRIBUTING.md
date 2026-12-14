@@ -25,3 +25,5 @@ Algorithms live in `src/algorithms/`. [docs/algorithms.md](docs/algorithms.md) c
 ## Pull requests
 
 Keep each pull request to one change, with its tests. `pnpm lint`, `pnpm typecheck` and `pnpm test` must pass.
+
+If the change is something users would notice, add a changeset with `pnpm changeset`. It becomes the entry in `CHANGELOG.md` when the next version is released. See [.changeset/README.md](.changeset/README.md).

@@ -4,35 +4,73 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    name: Node ${{ matrix.node }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
-        node: [22, 24]
+        os: [ubuntu-latest]
+        # The oldest supported Node, the active LTS and the current release.
+        node: ['22.18.0', '24', '26']
+        include:
+          - { os: windows-latest, node: '24' }
+          - { os: macos-latest, node: '24' }
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
           cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Lint
-        run: pnpm lint
-
-      - name: Typecheck
-        run: pnpm typecheck
-
-      - name: Test
-        run: pnpm test
-
-      - name: Build
-        run: pnpm build
+  package:
+    name: Published package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Pack
+        run: pnpm pack --pack-destination "$RUNNER_TEMP"
+      - name: Lint the package
+        run: |
+          pnpm exec publint run "$RUNNER_TEMP"/molnar-*.tgz
+          pnpm exec attw --profile esm-only "$RUNNER_TEMP"/molnar-*.tgz
+      - name: Install the package and draw a reference image
+        run: |
+          mkdir "$RUNNER_TEMP/app" && cd "$RUNNER_TEMP/app"
+          npm init -y > /dev/null
+          npm install "$RUNNER_TEMP"/molnar-*.tgz
+          npx molnar --version
+          npx molnar generate golden-flow -m default -f svg
+          node -e "
+            const { createHash } = require('node:crypto')
+            const { readFileSync } = require('node:fs')
+            const golden = JSON.parse(readFileSync('$GITHUB_WORKSPACE/test/golden/hashes.json', 'utf8')).default
+            const actual = 'flow@1:' + createHash('sha256').update(readFileSync('golden-flow.svg')).digest('hex')
+            if (actual !== golden) { console.error('expected', golden, 'got', actual); process.exit(1) }
+            console.log('golden-flow.svg matches its reference image')
+          "

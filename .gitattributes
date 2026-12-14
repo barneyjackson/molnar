@@ -1,0 +1,2 @@
+# Check out text with LF everywhere, so formatting and hashes match on Windows too.
+* text=auto eol=lf
