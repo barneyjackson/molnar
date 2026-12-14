@@ -1,0 +1,63 @@
+{
+  "name": "molnar",
+  "version": "0.1.0",
+  "description": "Deterministic procedural artwork for article hero and social images.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/faro-sh/molnar.git"
+  },
+  "keywords": [
+    "generative-art",
+    "procedural",
+    "svg",
+    "open-graph",
+    "hero-image",
+    "cli"
+  ],
+  "packageManager": "pnpm@10.2.1",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "molnar": "./dist/cli/main.js"
+  },
+  "exports": {
+    ".": {
+      "molnar-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "docs"
+  ],
+  "scripts": {
+    "molnar": "node --conditions=molnar-source src/cli/main.ts",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && chmod +x dist/cli/main.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint && prettier --check .",
+    "format": "prettier --write .",
+    "test": "node --conditions=molnar-source --test \"test/**/*.test.ts\"",
+    "prepack": "pnpm build",
+    "test:golden": "MOLNAR_UPDATE_GOLDEN=1 node --conditions=molnar-source --test test/golden.test.ts"
+  },
+  "dependencies": {
+    "@standard-schema/spec": "1.1.0",
+    "commander": "15.1.0",
+    "sharp": "0.35.6",
+    "simplex-noise": "4.0.3",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "oxlint": "1.97.0",
+    "prettier": "3.10.2",
+    "typescript": "~6.0.3"
+  }
+}

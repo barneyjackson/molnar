@@ -1,0 +1,6 @@
+node_modules/
+dist/
+scratch/
+*.tgz
+.DS_Store
+examples/out/

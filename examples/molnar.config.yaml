@@ -1,0 +1,24 @@
+# Example batch config: `molnar batch examples/molnar.config.yaml`
+# Paths are relative to this file.
+
+algorithms:
+  squares: ./algorithms/molnar-squares.ts
+
+defaults:
+  out: out/{slug}
+  name: hero
+  formats: [png, webp]
+
+images:
+  - slug: why-cron-jobs-fail-silently
+  - slug: choosing-a-job-queue
+    motif: any
+  - slug: wiring-up-the-pipeline
+    density: 0.8
+  - slug: blue-thread
+    palette:
+      accent: '#4fb0de'
+  - slug: order-and-disorder
+    algorithm: squares
+    options:
+      columns: 8
