@@ -75,25 +75,70 @@ molnar draws no text. Article titles belong in your HTML and metadata.
 
 ### Effects
 
-Effects are off unless you ask for them. Each takes a strength from 0 to 1 (default 0.5), and some take settings.
+Effects are off unless you ask for them. There are two kinds:
+
+- **Finishing effects** (`vignette`, `focus`, `light`, `glow`, `grain`) are laid over the finished drawing, so they work with any algorithm.
+- **Drawing effects** (`perspective`, `pressure`) change how each line is drawn, so the algorithm has to support them. `flow` supports both and `squares` neither; `molnar algorithms` lists them.
+
+| Effect        | Kind      | What it does                                                                  |
+| ------------- | --------- | ----------------------------------------------------------------------------- |
+| `vignette`    | finishing | Edges fade into the background, settling the eye on the middle.               |
+| `focus`       | finishing | Depth of field: a band (tilt-shift) or a point stays sharp, the rest blurs.   |
+| `light`       | finishing | Light falls across the picture, brighter on one side and dimmer on the other. |
+| `glow`        | finishing | Lines bloom: halos on a dark ground, ink bleed on a light one.                |
+| `grain`       | finishing | Fine seeded film grain over the whole picture.                                |
+| `perspective` | drawing   | The drawing lies on a plane tilted away from you. Lines thin with distance.   |
+| `pressure`    | drawing   | Pen pressure: weight and ink wander, and the pen skips now and then.          |
+
+#### On the command line
+
+`-e` (or `--effect`) switches one effect on. Repeat it for each effect, and for each setting:
+
+| Form                 | Example                | Means                                                   |
+| -------------------- | ---------------------- | ------------------------------------------------------- |
+| `name`               | `-e vignette`          | On, at strength 0.5.                                    |
+| `name=strength`      | `-e vignette=0.8`      | On, at a strength from 0 to 1. Higher is stronger.      |
+| `name.setting=value` | `-e focus.style=point` | On, with that setting. Strength stays 0.5 unless given. |
 
 ```bash
-pnpm molnar generate hello -e vignette                    # default strength
+pnpm molnar generate hello -e vignette
 pnpm molnar generate hello -e focus=0.8 -e focus.style=point
-pnpm molnar generate hello -e perspective=1 -e focus=0.7 -e 'focus.at=[0.5,0.75]' -e grain=0.3
+pnpm molnar generate hello -e light=0.7 -e light.angle=-30 -e grain=0.2
+pnpm molnar generate hello -e perspective=1 -e focus=0.7 -e 'focus.at=[0.5,0.75]'
 ```
 
-| Effect        | What it does                                                                | Settings                                                                                          |
-| ------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `vignette`    | Edges fade into the background.                                             |                                                                                                   |
-| `focus`       | Depth of field: a band (tilt-shift) or a point stays sharp, the rest blurs. | `style`: `band` or `point`. `at`: `[x, y]` as fractions. `angle`: band tilt. `size`: sharp width. |
-| `light`       | Light falls across the picture from one side.                               | `angle`: where it comes from, in degrees clockwise from the top.                                  |
-| `glow`        | Lines bloom: halos on a dark ground, ink bleed on a light one.              |                                                                                                   |
-| `grain`       | Fine seeded film grain.                                                     |                                                                                                   |
-| `perspective` | The drawing lies on a plane tilted away from you. Lines thin with distance. |                                                                                                   |
-| `pressure`    | Pen pressure: weight and ink wander, and the pen skips now and then.        |                                                                                                   |
+Quote a value with brackets, such as `focus.at`, so the shell passes it through unchanged.
 
-Settings you leave out, such as where the focus band sits, are chosen by the seed and recorded in the sidecar. The first five finish the drawing and work with any algorithm. `perspective` and `pressure` change how lines are drawn, so they need an algorithm that supports them; `molnar algorithms` lists which do.
+#### In a config
+
+`effects` takes the same three forms:
+
+```yaml
+effects:
+  vignette: true # on, at strength 0.5
+  grain: 0.3 # on, at this strength
+  focus: # on, with settings
+    strength: 0.7
+    style: point
+    at: [0.5, 0.75]
+  light: false # off, even if defaults turn it on
+```
+
+An image's effects merge with those in `defaults` one effect at a time. An image that sets `focus` replaces the default `focus` and its settings, and keeps every other default effect.
+
+#### Settings
+
+Only `focus` and `light` take settings besides `strength`:
+
+| Setting       | Values                                                                      | When left out                                                               |
+| ------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `focus.style` | `band` (tilt-shift) or `point`                                              | `band`                                                                      |
+| `focus.at`    | `[x, y]`: the sharp region's centre, as fractions 0–1                       | For a band, x is 0.5 and the seed picks y; for a point, the seed picks both |
+| `focus.angle` | Tilt of the band, from -90 to 90 degrees; 0 is level                        | The seed picks between -15 and 15                                           |
+| `focus.size`  | Width of the sharp region, as a share of the short side                     | `0.3`                                                                       |
+| `light.angle` | Where the light comes from, from -180 to 180 degrees clockwise from the top | The seed picks between -60 and 60                                           |
+
+Settings the seed picks stay the same for that image, and the sidecar records them. Copy one into your config to keep it while changing the seed.
 
 Blur, glow and grain add work and bytes. An image with every effect takes several seconds at 2×, and grain in particular makes PNG and WebP files larger.
 
