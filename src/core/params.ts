@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { effectsSchema } from './effects.ts'
 import { watermarkSchema } from './watermark.ts'
 import { UsageError } from './errors.ts'
+import { findUnsafeKey } from '../lib/keys.ts'
 
 export const formats = ['svg', 'png', 'webp'] as const
 export type Format = (typeof formats)[number]
@@ -72,7 +73,17 @@ export function describeIssues(issues: readonly z.core.$ZodIssue[], prefix = '')
     .join('\n')
 }
 
+/** Refuses keys such as `__proto__` anywhere in parsed input, naming where they are. */
+export function refuseUnsafeKeys(input: unknown, context = ''): void {
+  const path = findUnsafeKey(input)
+  if (path)
+    throw new UsageError(
+      `${[context, ...path].filter(Boolean).join('.')}: cannot be used as a name`,
+    )
+}
+
 export function parseImageSpec(input: unknown, context = ''): ImageSpec {
+  refuseUnsafeKeys(input, context)
   const result = imageSpecSchema.safeParse(input)
   if (!result.success) throw new UsageError(describeIssues(result.error.issues, context))
   return result.data

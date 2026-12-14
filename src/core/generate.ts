@@ -1,4 +1,4 @@
-import { readFile, mkdir, rename, writeFile } from 'node:fs/promises'
+import { readFile, mkdir, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, relative } from 'node:path'
 import { version } from '../version.ts'
 import { encode } from './encode.ts'
@@ -33,11 +33,16 @@ async function readOrUndefined(path: string): Promise<Buffer | undefined> {
 }
 
 /** Writes via a temporary file and rename, so readers never see a half-written image. */
-async function writeAtomic(path: string, data: string | Buffer): Promise<void> {
+export async function writeAtomic(path: string, data: string | Buffer): Promise<void> {
   await mkdir(dirname(path), { recursive: true })
   const temp = `${path}.${process.pid}.tmp`
-  await writeFile(temp, data)
-  await rename(temp, path)
+  try {
+    await writeFile(temp, data)
+    await rename(temp, path)
+  } catch (error) {
+    await rm(temp, { force: true })
+    throw error
+  }
 }
 
 /**

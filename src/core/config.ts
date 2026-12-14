@@ -8,6 +8,7 @@ import {
   describeIssues,
   imageSpecSchema,
   parseImageSpec,
+  refuseUnsafeKeys,
   slugSchema,
   type ImageSpec,
 } from './params.ts'
@@ -84,6 +85,7 @@ export async function loadConfig(path: string): Promise<BatchConfig> {
     const reason = error instanceof Error ? error.message : String(error)
     throw new UsageError(`config: cannot read ${path}: ${reason}`)
   }
+  refuseUnsafeKeys(raw)
   const parsed = configSchema.safeParse(raw)
   if (!parsed.success) throw new UsageError(describeIssues(parsed.error.issues))
 

@@ -55,9 +55,10 @@ export async function loadWatermark(
   } catch {
     throw new UsageError(`watermark: cannot read ${path}`)
   }
-  if (!viewBox.test(svg)) {
+  const box = viewBox.exec(svg)
+  if (!box || !(Number(box[3]) > 0 && Number(box[4]) > 0)) {
     throw new UsageError(
-      `watermark: ${path} needs a viewBox on its <svg> element, so molnar knows its proportions`,
+      `watermark: ${path} needs a viewBox with a width and height on its <svg> element, so molnar knows its proportions`,
     )
   }
   return { ...watermark, sha256: createHash('sha256').update(svg).digest('hex'), svg }

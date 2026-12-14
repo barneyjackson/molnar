@@ -77,6 +77,17 @@ test('a missing or unusable watermark file is a usage error', async () => {
   await assert.rejects(render(dir, { watermark: 'mark.svg' }), /watermark: .*viewBox/)
 })
 
+test('a watermark with no width or height is a usage error', async () => {
+  for (const box of ['0 0 0 50', '0 0 200 0', '0 0 -200 50']) {
+    const dir = markDir(MARK.replace('0 0 200 50', box))
+    await assert.rejects(render(dir, { watermark: 'mark.svg' }), (error: Error) => {
+      assert.ok(error instanceof UsageError, box)
+      assert.match(error.message, /watermark: .*viewBox/)
+      return true
+    })
+  }
+})
+
 test('the sidecar records the watermark file and its hash, and a changed file regenerates', async () => {
   const dir = markDir()
   const run = () =>

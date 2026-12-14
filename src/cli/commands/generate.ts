@@ -3,6 +3,7 @@ import { generateImage } from '../../core/generate.ts'
 import { parseImageSpec } from '../../core/params.ts'
 import { builtinAlgorithms } from '../../core/registry.ts'
 import { UsageError } from '../../core/errors.ts'
+import { isUnsafeKey } from '../../lib/keys.ts'
 import { displayPath } from '../display.ts'
 
 interface GenerateFlags {
@@ -34,6 +35,8 @@ export function parseOptions(pairs: readonly string[]): Record<string, unknown> 
   for (const pair of pairs) {
     const eq = pair.indexOf('=')
     if (eq < 1) throw new UsageError(`--option: expected key=value, got "${pair}"`)
+    const key = pair.slice(0, eq)
+    if (isUnsafeKey(key)) throw new UsageError(`--option: "${key}" cannot be used as a name`)
     const raw = pair.slice(eq + 1)
     let value: unknown = raw
     try {
@@ -41,7 +44,7 @@ export function parseOptions(pairs: readonly string[]): Record<string, unknown> 
     } catch {
       // Not JSON: keep it as a string.
     }
-    options[pair.slice(0, eq)] = value
+    options[key] = value
   }
   return options
 }
@@ -61,6 +64,8 @@ export function parseEffects(values: readonly string[]): Record<string, unknown>
         `--effect: expected name, name=strength or name.setting=value, got "${value}"`,
       )
     }
+    const unsafe = [name, setting].find((part) => part !== undefined && isUnsafeKey(part))
+    if (unsafe) throw new UsageError(`--effect: "${unsafe}" cannot be used as a name`)
     const parsed = eq === -1 ? true : parseOptions([`v=${value.slice(eq + 1)}`]).v
     const current = effects[name]
     const settings: Record<string, unknown> =
