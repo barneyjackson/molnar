@@ -70,7 +70,7 @@ export function mergeSpec(
   const ownPalette = paletteObject(image.palette)
   if (isObject(basePalette) && isObject(ownPalette))
     merged.palette = { ...basePalette, ...ownPalette }
-  for (const key of ['options', 'effects']) {
+  for (const key of ['options', 'effects', 'watermark']) {
     if (isObject(defaults[key]) && isObject(image[key])) {
       merged[key] = { ...defaults[key], ...image[key] }
     }

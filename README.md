@@ -38,23 +38,24 @@ pnpm molnar generate why-cron-jobs-fail-silently -o public/og -n cron -f png,web
 
 The slug is the seed, so the same article always gets the same picture. Run it again and both files are reported as `unchanged`.
 
-| Option                        | Default       | Meaning                                                                           |
-| ----------------------------- | ------------- | --------------------------------------------------------------------------------- |
-| `--seed <seed>`               | the slug      | Seed string. Set it to keep a picture when renaming a slug.                       |
-| `-a, --algorithm <name>`      | `flow`        | Built-in name, file path or package. Pin a version with `name@1`.                 |
-| `-m, --motif <motif>`         | the first     | Variant of the algorithm, or `any` to let the seed pick. See [Motifs](#motifs).   |
-| `-d, --density <0-1>`         | `0.5`         | How many lines are drawn.                                                         |
-| `-W, --width`, `-H, --height` | `1200`, `630` | Artwork size in CSS pixels. 1200 × 630 suits Open Graph cards.                    |
-| `-f, --format <list>`         | `png`         | Comma-separated: `svg`, `png`, `webp`.                                            |
-| `--scale <n>`                 | `2`           | Pixel density of PNG and WebP. `2` renders 1200 × 630 at 2400 × 1260.             |
-| `-o, --out <dir>`             | `.`           | Folder to write into, created if missing. May use `{slug}` and `{algorithm}`.     |
-| `-n, --name <name>`           | `{slug}`      | File name without an extension. molnar adds one per format.                       |
-| `-p, --palette <name>`        | `faro`        | Named palette.                                                                    |
-| `--accent <hex>`              |               | Replace the palette's accent colour.                                              |
-| `-i, --invert`                |               | Swap background and ink: dark lines on a light ground.                            |
-| `-e, --effect <name[=0-1]>`   |               | Effect to apply, optionally with a strength. See [Effects](#effects). Repeatable. |
-| `--option <key=value>`        |               | Algorithm-specific option. Repeatable.                                            |
-| `--force`                     |               | Rewrite files even when nothing changed.                                          |
+| Option                        | Default       | Meaning                                                                            |
+| ----------------------------- | ------------- | ---------------------------------------------------------------------------------- |
+| `--seed <seed>`               | the slug      | Seed string. Set it to keep a picture when renaming a slug.                        |
+| `-a, --algorithm <name>`      | `flow`        | Built-in name, file path or package. Pin a version with `name@1`.                  |
+| `-m, --motif <motif>`         | the first     | Variant of the algorithm, or `any` to let the seed pick. See [Motifs](#motifs).    |
+| `-d, --density <0-1>`         | `0.5`         | How many lines are drawn.                                                          |
+| `-W, --width`, `-H, --height` | `1200`, `630` | Artwork size in CSS pixels. 1200 × 630 suits Open Graph cards.                     |
+| `-f, --format <list>`         | `png`         | Comma-separated: `svg`, `png`, `webp`.                                             |
+| `--scale <n>`                 | `2`           | Pixel density of PNG and WebP. `2` renders 1200 × 630 at 2400 × 1260.              |
+| `-o, --out <dir>`             | `.`           | Folder to write into, created if missing. May use `{slug}` and `{algorithm}`.      |
+| `-n, --name <name>`           | `{slug}`      | File name without an extension. molnar adds one per format.                        |
+| `-p, --palette <name>`        | `faro`        | Named palette.                                                                     |
+| `--accent <hex>`              |               | Replace the palette's accent colour.                                               |
+| `-i, --invert`                |               | Swap background and ink: dark lines on a light ground.                             |
+| `--watermark <file>`          |               | SVG drawn small and faint in the bottom-right corner. See [Watermark](#watermark). |
+| `-e, --effect <name[=0-1]>`   |               | Effect to apply, optionally with a strength. See [Effects](#effects). Repeatable.  |
+| `--option <key=value>`        |               | Algorithm-specific option. Repeatable.                                             |
+| `--force`                     |               | Rewrite files even when nothing changed.                                           |
 
 molnar draws no text. Article titles belong in your HTML and metadata.
 
@@ -94,6 +95,21 @@ pnpm molnar generate hello -e perspective=1 -e focus=0.7 -e 'focus.at=[0.5,0.75]
 Settings you leave out, such as where the focus band sits, are chosen by the seed and recorded in the sidecar. The first five finish the drawing and work with any algorithm. `perspective` and `pressure` change how lines are drawn, so they need an algorithm that supports them; `molnar algorithms` lists which do.
 
 Blur, glow and grain add work and bytes. An image with every effect takes several seconds at 2×, and grain in particular makes PNG and WebP files larger.
+
+### Watermark
+
+`--watermark faro-sh.svg` draws an SVG small and faint in a corner, over the artwork and every effect, so an image carries your name wherever it ends up. The file needs a `viewBox`, which sets its proportions. In a config, it takes settings:
+
+```yaml
+watermark:
+  src: brand/faro-sh-light.svg # relative to the config file
+  position: bottom-right # or bottom-left, top-right, top-left
+  width: 0.09 # share of the image width
+  opacity: 0.35
+  margin: 0.03 # share of the short side, from each edge
+```
+
+`watermark: false` on one image turns off a watermark set in `defaults`. The sidecar records the file's path and a hash of its contents, so replacing the file regenerates every image that uses it. The watermark keeps its own colours, so pick a light or dark version to suit the palette.
 
 ## Generate a collection
 

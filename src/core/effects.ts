@@ -3,6 +3,7 @@ import type { Palette } from '../lib/palette.ts'
 import { createRng, type Rng } from '../lib/rng.ts'
 import { el, fmt } from '../lib/svg.ts'
 import { GenerationError, UsageError } from './errors.ts'
+import { watermarkElement, type ResolvedWatermark } from './watermark.ts'
 import type { AnyAlgorithm } from './registry.ts'
 
 const strength = z.number().min(0).max(1)
@@ -174,6 +175,8 @@ export interface FinishContext {
   seed: string
   /** The colours the image was drawn with, after any inversion. */
   palette: Palette
+  /** Drawn last, over every effect. */
+  watermark?: ResolvedWatermark
 }
 
 /**
@@ -393,6 +396,8 @@ export function finish(svg: string, effects: ResolvedEffects, ctx: FinishContext
       ),
     )
   }
+
+  if (ctx.watermark) overlays.push(watermarkElement(ctx.watermark, width, height))
 
   if (defs.length === 0 && overlays.length === 0 && !shared) return svg
   const match = /^(\s*<svg\b[^>]*>)([\s\S]*)(<\/svg>\s*)$/.exec(svg)

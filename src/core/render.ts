@@ -5,6 +5,7 @@ import { finish, resolveEffects, type ResolvedEffects } from './effects.ts'
 import { GenerationError, UsageError } from './errors.ts'
 import type { Format, ImageSpec } from './params.ts'
 import type { AnyAlgorithm } from './registry.ts'
+import { loadWatermark, type ResolvedWatermark } from './watermark.ts'
 
 /** An image spec with every default and derived value filled in: what the sidecar records. */
 export interface ResolvedSpec {
@@ -23,6 +24,7 @@ export interface ResolvedSpec {
   /** Swap background and ink when drawing. The palette above is recorded un-inverted. */
   invert: boolean
   effects: ResolvedEffects
+  watermark?: ResolvedWatermark
   options: unknown
 }
 
@@ -89,9 +91,19 @@ export async function resolveOptions(spec: ImageSpec, algorithm: AnyAlgorithm): 
   return result.value
 }
 
-/** Fills in the seed, motif, palette and algorithm options for a spec. */
-export async function resolveSpec(spec: ImageSpec, algorithm: AnyAlgorithm): Promise<ResolvedSpec> {
+export interface ResolveOptions {
+  /** Where relative paths in the spec, such as the watermark, resolve from. */
+  cwd?: string
+}
+
+/** Fills in the seed, motif, palette, watermark and algorithm options for a spec. */
+export async function resolveSpec(
+  spec: ImageSpec,
+  algorithm: AnyAlgorithm,
+  { cwd = process.cwd() }: ResolveOptions = {},
+): Promise<ResolvedSpec> {
   const seed = spec.seed ?? spec.slug
+  const watermark = spec.watermark ? await loadWatermark(spec.watermark, cwd) : undefined
   return {
     slug: spec.slug,
     seed,
@@ -107,6 +119,7 @@ export async function resolveSpec(spec: ImageSpec, algorithm: AnyAlgorithm): Pro
     palette: resolvePalette(spec.palette),
     invert: spec.invert,
     effects: resolveEffects(spec.effects, seed, algorithm),
+    ...(watermark && { watermark }),
     options: await resolveOptions(spec, algorithm),
   }
 }
@@ -138,10 +151,15 @@ export function drawSvg(spec: ResolvedSpec, algorithm: AnyAlgorithm): string {
     height: spec.height,
     seed: spec.seed,
     palette,
+    watermark: spec.watermark,
   })
 }
 
 /** Resolves and draws one image's SVG. */
-export async function renderSvg(spec: ImageSpec, algorithm: AnyAlgorithm): Promise<string> {
-  return drawSvg(await resolveSpec(spec, algorithm), algorithm)
+export async function renderSvg(
+  spec: ImageSpec,
+  algorithm: AnyAlgorithm,
+  options?: ResolveOptions,
+): Promise<string> {
+  return drawSvg(await resolveSpec(spec, algorithm, options), algorithm)
 }

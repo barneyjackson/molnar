@@ -17,7 +17,7 @@ export interface Metadata {
   generator: string
   algorithm: { id: string; version: number }
   fingerprint: string
-  spec: ResolvedSpec
+  spec: RecordedSpec
   files: Partial<Record<Format, FileRecord>>
 }
 
@@ -34,13 +34,30 @@ export function canonicalJson(value: unknown): string {
   )
 }
 
+/** A resolved spec as the sidecar records it: the watermark by path and hash, not its contents. */
+export type RecordedSpec = Omit<ResolvedSpec, 'watermark'> & {
+  watermark?: Omit<NonNullable<ResolvedSpec['watermark']>, 'svg'>
+}
+
+export function recordedSpec(spec: ResolvedSpec): RecordedSpec {
+  if (!spec.watermark) return spec
+  const { svg: _svg, ...watermark } = spec.watermark
+  return { ...spec, watermark }
+}
+
 /** Identifies everything that affects the pixels: algorithm version, encoder and parameters. */
 export function fingerprint(
   spec: ResolvedSpec,
   algorithm: { id: string; version: number },
 ): string {
   // The algorithm is identified by id and version, not by how it was referenced.
-  const { formats: _formats, out: _out, name: _name, algorithm: _reference, ...inputs } = spec
+  const {
+    formats: _formats,
+    out: _out,
+    name: _name,
+    algorithm: _reference,
+    ...inputs
+  } = recordedSpec(spec)
   return sha256(
     canonicalJson({
       algorithm: { id: algorithm.id, version: algorithm.version },

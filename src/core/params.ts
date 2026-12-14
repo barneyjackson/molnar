@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { effectsSchema } from './effects.ts'
+import { watermarkSchema } from './watermark.ts'
 import { UsageError } from './errors.ts'
 
 export const formats = ['svg', 'png', 'webp'] as const
@@ -51,6 +52,8 @@ export const imageSpecSchema = z
     invert: z.boolean().default(false),
     /** Finishing and drawing effects, each switched on by name: `{ vignette: 0.6 }`. */
     effects: effectsSchema.default({}),
+    /** An SVG drawn small in a corner over everything else, such as a site's name. */
+    watermark: watermarkSchema.optional(),
     /** Algorithm-specific options, validated by the algorithm. */
     options: z.record(z.string(), z.unknown()).default({}),
   })

@@ -45,6 +45,11 @@ const fixtures: [name: string, algorithm: AnyAlgorithm, spec: ImageSpecInput][] 
   ],
   ['square', flow, { slug: 'golden-square', motif: 'default', width: 600, height: 600 }],
   ['molnar-squares', squares, { slug: 'golden-squares', algorithm: 'molnar-squares' }],
+  [
+    'watermark',
+    squares,
+    { slug: 'golden-squares', algorithm: 'molnar-squares', watermark: 'test/golden/mark.svg' },
+  ],
 ]
 
 const golden: Record<string, string> = JSON.parse(readFileSync(goldenPath, 'utf8'))
@@ -52,7 +57,7 @@ const actual: Record<string, string> = {}
 
 for (const [name, algorithm, input] of fixtures) {
   test(`${name} matches its reference image`, async () => {
-    const svg = await renderSvg(parseImageSpec(input), algorithm)
+    const svg = await renderSvg(parseImageSpec(input), algorithm, { cwd: repoRoot })
     const hash = `${algorithm.id}@${algorithm.version}:${createHash('sha256').update(svg).digest('hex')}`
     actual[name] = hash
     if (update) return

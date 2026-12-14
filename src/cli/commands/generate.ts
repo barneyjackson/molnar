@@ -19,6 +19,7 @@ interface GenerateFlags {
   palette?: string
   accent?: string
   invert?: boolean
+  watermark?: string
   effect: string[]
   option: string[]
   force?: boolean
@@ -103,6 +104,7 @@ export function registerGenerate(program: Command): void {
     .option('-p, --palette <name>', 'named palette: faro')
     .option('--accent <hex>', "override the palette's accent colour")
     .option('-i, --invert', 'swap background and ink colours')
+    .option('--watermark <file>', 'SVG to draw small and faint in the bottom-right corner')
     .option(
       '-e, --effect <name[=strength]>',
       'effect to apply, optionally with a strength from 0 to 1 or a setting: focus.style=point (repeatable)',
@@ -130,6 +132,7 @@ export function registerGenerate(program: Command): void {
         name: flags.name,
         palette,
         invert: flags.invert,
+        watermark: flags.watermark,
         effects: parseEffects(flags.effect),
         options: parseOptions(flags.option),
       })

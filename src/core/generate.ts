@@ -2,7 +2,7 @@ import { readFile, mkdir, rename, writeFile } from 'node:fs/promises'
 import { dirname, relative } from 'node:path'
 import { version } from '../version.ts'
 import { encode } from './encode.ts'
-import { fingerprint, sha256, type Metadata } from './metadata.ts'
+import { fingerprint, recordedSpec, sha256, type Metadata } from './metadata.ts'
 import { outputPaths } from './output.ts'
 import type { Format, ImageSpec } from './params.ts'
 import type { AlgorithmRegistry } from './registry.ts'
@@ -53,7 +53,7 @@ export async function generateImage(
     { slug: spec.slug, algorithm: algorithm.id },
     cwd,
   )
-  const resolved = await resolveSpec(spec, algorithm)
+  const resolved = await resolveSpec(spec, algorithm, { cwd })
   const print = fingerprint(resolved, algorithm)
 
   const existing = await Promise.all(paths.map(({ path }) => readOrUndefined(path)))
@@ -71,7 +71,7 @@ export async function generateImage(
     generator: `molnar ${version}`,
     algorithm: { id: algorithm.id, version: algorithm.version },
     fingerprint: print,
-    spec: resolved,
+    spec: recordedSpec(resolved),
     files: {},
   }
   for (const [i, { path, format }] of paths.entries()) {
