@@ -1,8 +1,4 @@
-import { readFileSync } from 'node:fs'
+import pkg from '../package.json' with { type: 'json' }
 
-/** molnar's own version, read from package.json (one level above both src/ and dist/). */
-export const version = (
-  JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as {
-    version: string
-  }
-).version
+/** molnar's own version, from package.json (one level above both src/ and dist/). */
+export const version: string = pkg.version

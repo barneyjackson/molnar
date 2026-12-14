@@ -5,7 +5,8 @@
     "outDir": "dist",
     "rootDir": "src",
     "declaration": true,
-    "sourceMap": false,
+    "sourceMap": true,
+    "declarationMap": true,
     "customConditions": []
   },
   "include": ["src"]

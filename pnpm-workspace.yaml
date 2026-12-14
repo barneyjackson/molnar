@@ -1,0 +1,8 @@
+# pnpm settings for this package (there is no workspace).
+
+# Wait a day before installing a newly published version, so a compromised release has time to
+# be caught and pulled before it reaches this repo.
+minimumReleaseAge: 1440
+
+# Fail the install when a dependency wants to run a build script that isn't approved here.
+strictDepBuilds: true
