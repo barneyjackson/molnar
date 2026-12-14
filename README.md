@@ -1,8 +1,8 @@
 <p>
-  <img src="docs/banners/default.webp" width="100%" alt="flow, default motif, faro palette: long white lines sweeping across near-black">
-  <img src="docs/banners/branching.webp" width="100%" alt="flow, branching motif, paper palette: dark strands braiding across cream paper">
-  <img src="docs/banners/interrupted.webp" width="100%" alt="flow, interrupted motif, blueprint palette: pale currents on deep blue, split into sub-flows that almost touch">
-  <img src="docs/banners/connected.webp" width="100%" alt="flow, connected motif, ember palette: warm lines, turbulent on the left and settling into one current on the right">
+  <img src="docs/banners/molnar-sample-1.webp" width="100%" alt="flow, connected motif, faro palette: white lines tangled on the left, settling into one smooth current on the right, with a gold thread">
+  <img src="docs/banners/molnar-sample-2.webp" width="100%" alt="flow, branching motif, paper palette: dark strands branching across cream paper, with a red thread">
+  <img src="docs/banners/molnar-sample-3.webp" width="100%" alt="flow, interrupted motif, blueprint palette: pale currents sweeping across deep blue in broad bands">
+  <img src="docs/banners/molnar-sample-4.webp" width="100%" alt="flow, default motif, ember palette: warm lines winding through dark brown, with orange threads">
 </p>
 
 # molnar
@@ -58,6 +58,17 @@ npx molnar batch --check   # in CI: exit 1 if a committed image is stale
 | `squares` | drift, order                               | Concentric squares drifting from order into disorder, after Molnár's (Dés)Ordres.                         |
 
 Palettes: `faro`, `paper`, `blueprint`, `mono` and `ember`. Effects: `vignette`, `focus`, `light`, `glow`, `grain`, `perspective` and `pressure`. A watermark SVG can sign every image in a corner.
+
+Each `flow` motif as a 1200 × 630 card, plain and then with effects:
+
+| Plain                                                                                                                                                                                | With effects                                                                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/examples/molnar-example-1.webp" alt="default motif, faro palette: white lines fanning out across near-black, with two gold threads"><br>`default`, `faro`             | <img src="docs/examples/molnar-example-2.webp" alt="default motif, faro palette, with vignette, perspective and pressure: lines receding into a dark horizon"><br>`vignette`, `perspective`, `pressure`              |
+| <img src="docs/examples/molnar-example-3.webp" alt="branching motif, paper palette: dark strands branching across cream paper, with a red thread"><br>`branching`, `paper`           | <img src="docs/examples/molnar-example-4.webp" alt="branching motif, paper palette, with glow and grain: softer, sparser strands on grainy paper"><br>`glow`, `grain`                                                |
+| <img src="docs/examples/molnar-example-5.webp" alt="interrupted motif, blueprint palette: pale currents on deep blue, split by dark channels"><br>`interrupted`, `blueprint`         | <img src="docs/examples/molnar-example-6.webp" alt="interrupted motif, blueprint palette, with focus and light: the same currents lit and blurred towards the edges"><br>`focus`, `light`                            |
+| <img src="docs/examples/molnar-example-7.webp" alt="connected motif, ember palette: warm lines tangled on the left, settling into one current on the right"><br>`connected`, `ember` | <img src="docs/examples/molnar-example-8.webp" alt="connected motif, ember palette, with vignette, glow, perspective and pressure: deep folds in warm brown lines"><br>`vignette`, `glow`, `perspective`, `pressure` |
+
+Every image here has a sidecar beside it with the settings that drew it.
 
 Algorithms are part of molnar and picked by name. molnar never loads code from your project.
 

@@ -37,7 +37,9 @@
   "files": [
     "dist",
     "src",
-    "docs"
+    "docs",
+    "!docs/banners",
+    "!docs/examples"
   ],
   "scripts": {
     "molnar": "node --conditions=molnar-source src/cli/main.ts",
