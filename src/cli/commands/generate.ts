@@ -4,6 +4,7 @@ import { parseImageSpec } from '../../core/params.ts'
 import { builtinAlgorithms } from '../../core/registry.ts'
 import { UsageError } from '../../core/errors.ts'
 import { isUnsafeKey } from '../../lib/keys.ts'
+import { palettes } from '../../lib/palette.ts'
 import { displayPath } from '../display.ts'
 
 interface GenerateFlags {
@@ -106,7 +107,7 @@ export function registerGenerate(program: Command): void {
     .option('--scale <n>', 'pixel density for PNG and WebP')
     .option('-o, --out <dir>', 'folder to write into (default: the working folder)')
     .option('-n, --name <name>', 'file name without an extension (default: the slug)')
-    .option('-p, --palette <name>', 'named palette: faro')
+    .option('-p, --palette <name>', `named palette: ${Object.keys(palettes).join(', ')}`)
     .option('--accent <hex>', "override the palette's accent colour")
     .option('-i, --invert', 'swap background and ink colours')
     .option('--watermark <file>', 'SVG to draw small and faint in the bottom-right corner')

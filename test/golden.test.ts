@@ -43,6 +43,7 @@ const fixtures: [name: string, algorithm: AnyAlgorithm, spec: ImageSpecInput][] 
     },
   ],
   ['square', flow, { slug: 'golden-square', motif: 'default', width: 600, height: 600 }],
+  ['paper', flow, { slug: 'golden-paper', motif: 'branching', palette: 'paper' }],
   ['squares', squares, { slug: 'golden-squares', algorithm: 'squares' }],
   [
     'watermark',

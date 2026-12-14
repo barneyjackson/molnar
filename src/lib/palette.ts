@@ -27,4 +27,32 @@ export const palettes: Readonly<Record<string, NamedPalette>> = {
     accent: '#ffd24a',
     invertedAccent: '#c9a331',
   },
+  /** Plotter ink on cream paper, with a red pen for the accent. */
+  paper: {
+    background: '#f3efe6',
+    ink: '#1f1d1a',
+    accent: '#c8452d',
+    invertedAccent: '#e5674f',
+  },
+  /** Pale lines on deep blue, like a drawing office print. */
+  blueprint: {
+    background: '#0f2a4a',
+    ink: '#d7e6f5',
+    accent: '#7fd3ff',
+    invertedAccent: '#1d6fb8',
+  },
+  /** Grey on black, with white picked out: no colour at all. */
+  mono: {
+    background: '#111111',
+    ink: '#9a9a9a',
+    accent: '#ffffff',
+    invertedAccent: '#000000',
+  },
+  /** Warm lines on a burnt ground, with an orange glow for the accent. */
+  ember: {
+    background: '#1c120d',
+    ink: '#e9c9a8',
+    accent: '#ff7a2f',
+    invertedAccent: '#b04a14',
+  },
 }
