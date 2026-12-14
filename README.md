@@ -36,13 +36,15 @@ That writes `hello-world.png` (2400 × 1260, for a 1200 × 630 card) and `hello-
 pnpm molnar generate hello-world -m branching -p paper -e vignette -e grain=0.3 -f png,webp -o out
 ```
 
-To use it from your own project, keep the checkout beside it and add a script, as [Faro](https://github.com/faro-sh/faro/blob/main/web/package.json#L39) does:
+To use it from your own project, build the checkout once and link it as a dev dependency, as [Faro](https://github.com/faro-sh/faro/blob/main/web/package.json#L39) does:
 
-```json
-"scripts": {
-  "images": "node --conditions=molnar-source ../molnar/src/cli/main.ts batch"
-}
+```bash
+(cd ../molnar && pnpm build)   # wherever your checkout is
+pnpm add -D molnar@link:../molnar
+pnpm exec molnar generate hello-world
 ```
+
+Once molnar is on npm, `pnpm add -D molnar` replaces the link and nothing else changes.
 
 ## Algorithms, palettes and effects
 
