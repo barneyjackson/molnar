@@ -1,0 +1,67 @@
+{
+  "generator": "molnar 0.1.0",
+  "algorithm": {
+    "id": "flow",
+    "version": 1
+  },
+  "fingerprint": "8ce4523eaa48bc1d0c5f9046983d980ba3b0ca2e735b0a7bbad8168e41c09359",
+  "spec": {
+    "slug": "molnar-sample-1",
+    "seed": "molnar-sample-1",
+    "algorithm": "flow",
+    "width": 1200,
+    "height": 200,
+    "formats": [
+      "webp"
+    ],
+    "scale": 1.5,
+    "out": "docs/banners",
+    "name": "{slug}",
+    "motif": "connected",
+    "density": 0.6,
+    "palette": {
+      "base": "faro",
+      "background": "#0d0d10",
+      "ink": "#e6e6e6",
+      "accent": "#ffd24a",
+      "invertedAccent": "#c9a331"
+    },
+    "invert": false,
+    "effects": {
+      "vignette": {
+        "strength": 0.7
+      },
+      "light": {
+        "strength": 0.7,
+        "angle": 17
+      },
+      "glow": {
+        "strength": 0.75
+      },
+      "grain": {
+        "strength": 0.2
+      },
+      "pressure": {
+        "strength": 0.3
+      }
+    },
+    "watermark": {
+      "src": "docs/brand/molnar-light.svg",
+      "position": "bottom-right",
+      "width": 0.09,
+      "opacity": 0.35,
+      "margin": 0.03,
+      "sha256": "844966cffc46971138c489fec44fbb77d6efb3024c9191af72f33023a1a65252"
+    },
+    "options": {
+      "threads": 2
+    }
+  },
+  "files": {
+    "webp": {
+      "path": "molnar-sample-1.webp",
+      "sha256": "010cff42e90e539f2ee7c6e55af9a5e64f5156900c2e1d6bd499f5fb5d158e33",
+      "bytes": 113472
+    }
+  }
+}
