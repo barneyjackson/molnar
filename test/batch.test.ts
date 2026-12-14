@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { molnar, tempDir } from './helpers.ts'
@@ -60,6 +60,41 @@ test('a repeat batch leaves everything unchanged', () => {
   const result = molnar(['batch'], dir)
   assert.equal(result.status, 0, result.stderr)
   assert.match(result.stdout, /3 images: 0 written, 3 unchanged/)
+})
+
+test('--check passes when every committed image is current', () => {
+  const dir = project(config)
+  molnar(['batch'], dir)
+  const result = molnar(['batch', '--check'], dir)
+  assert.equal(result.status, 0, result.stderr)
+  assert.match(result.stdout, /3 images: 3 current, 0 stale/)
+})
+
+test('--check fails on an image whose settings changed, and writes nothing', () => {
+  const dir = project(config)
+  molnar(['batch'], dir)
+  const sidecar = join(dir, 'articles', 'second-post', 'hero.molnar.json')
+  const before = readFileSync(sidecar, 'utf8')
+  writeFileSync(join(dir, 'molnar.config.yaml'), config.replace('density: 0.8', 'density: 0.7'))
+  const result = molnar(['batch', '--check'], dir)
+  assert.equal(result.status, 1)
+  assert.match(result.stdout, /stale\s+articles\/second-post\/hero\.svg\s+settings changed/)
+  assert.match(result.stdout, /3 images: 2 current, 1 stale/)
+  assert.equal(readFileSync(sidecar, 'utf8'), before)
+})
+
+test('--check fails on a missing, edited or never generated image', () => {
+  const dir = project(config)
+  molnar(['batch'], dir)
+  rmSync(join(dir, 'articles', 'first-post', 'hero.svg'))
+  writeFileSync(join(dir, 'articles', 'squares-post', 'hero.svg'), '<svg/>')
+  rmSync(join(dir, 'articles', 'second-post', 'hero.molnar.json'))
+  const result = molnar(['batch', '--check'], dir)
+  assert.equal(result.status, 1)
+  assert.match(result.stdout, /first-post\/hero\.svg\s+hero\.svg is missing/)
+  assert.match(result.stdout, /squares-post\/hero\.svg\s+hero\.svg does not match its sidecar/)
+  assert.match(result.stdout, /second-post\/hero\.svg\s+not generated yet/)
+  assert.equal(existsSync(join(dir, 'articles', 'first-post', 'hero.svg')), false)
 })
 
 test('reads a JSON config given as an argument, relative to its own folder', () => {

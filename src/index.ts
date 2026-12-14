@@ -1,6 +1,6 @@
 // Generating images from code
-export { generateImage } from './core/generate.ts'
-export type { GeneratedFile, GenerateOptions } from './core/generate.ts'
+export { checkImage, generateImage } from './core/generate.ts'
+export type { CheckedImage, GeneratedFile, GenerateOptions } from './core/generate.ts'
 export { drawSvg, renderSvg, resolveSpec } from './core/render.ts'
 export type { ResolvedSpec } from './core/render.ts'
 export { formats, imageSpecSchema, parseImageSpec } from './core/params.ts'

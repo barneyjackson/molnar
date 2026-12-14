@@ -1,5 +1,5 @@
 import { readFile, mkdir, rename, rm, writeFile } from 'node:fs/promises'
-import { dirname, relative } from 'node:path'
+import { basename, dirname, relative } from 'node:path'
 import { version } from '../version.ts'
 import { encode } from './encode.ts'
 import { fingerprint, recordedSpec, sha256, type Metadata } from './metadata.ts'
@@ -45,6 +45,42 @@ export async function writeAtomic(path: string, data: string | Buffer): Promise<
   }
 }
 
+/** Everything known about an image before drawing it: where it goes and what is there now. */
+async function survey(spec: ImageSpec, registry: AlgorithmRegistry, cwd: string) {
+  const algorithm = registry.resolve(spec.algorithm)
+  const { files: paths, sidecar: metaPath } = outputPaths(
+    spec,
+    { slug: spec.slug, algorithm: algorithm.id },
+    cwd,
+  )
+  const resolved = await resolveSpec(spec, algorithm, { cwd })
+  const print = fingerprint(resolved, algorithm)
+  const existing = await Promise.all(paths.map(({ path }) => readOrUndefined(path)))
+  const previous = await readOrUndefined(metaPath)
+  const problem = staleness(previous, print, algorithm.version, paths, existing)
+  return { algorithm, paths, metaPath, resolved, print, existing, previous, problem }
+}
+
+export interface CheckedImage {
+  /** The image's first file, for reporting. */
+  path: string
+  /** Why the committed files are out of date; undefined when they are current. */
+  problem?: string
+}
+
+/**
+ * Checks an image's committed files against its spec without drawing anything. It compares the
+ * sidecar's fingerprint and file hashes, not fresh renders, so it gives the same answer on every
+ * platform.
+ */
+export async function checkImage(
+  spec: ImageSpec,
+  { registry = new AlgorithmRegistry(), cwd }: Omit<GenerateOptions, 'force'>,
+): Promise<CheckedImage> {
+  const { paths, metaPath, problem } = await survey(spec, registry, cwd)
+  return { path: paths[0]?.path ?? metaPath, ...(problem && { problem }) }
+}
+
 /**
  * Renders one image and writes every requested format plus its metadata sidecar. Files whose
  * bytes would not change are left untouched, and when the sidecar shows the same inputs and
@@ -54,18 +90,12 @@ export async function generateImage(
   spec: ImageSpec,
   { registry = new AlgorithmRegistry(), cwd, force = false }: GenerateOptions,
 ): Promise<GeneratedFile[]> {
-  const algorithm = registry.resolve(spec.algorithm)
-  const { files: paths, sidecar: metaPath } = outputPaths(
+  const { algorithm, paths, metaPath, resolved, print, existing, previous, problem } = await survey(
     spec,
-    { slug: spec.slug, algorithm: algorithm.id },
+    registry,
     cwd,
   )
-  const resolved = await resolveSpec(spec, algorithm, { cwd })
-  const print = fingerprint(resolved, algorithm)
-
-  const existing = await Promise.all(paths.map(({ path }) => readOrUndefined(path)))
-  const previous = await readOrUndefined(metaPath)
-  if (!force && previous && isCurrent(previous, print, paths, existing)) {
+  if (!force && problem === undefined) {
     return [
       ...paths.map(({ path, format }) => ({ path, format, status: 'unchanged' as const })),
       { path: metaPath, format: 'metadata', status: 'unchanged' },
@@ -99,22 +129,34 @@ export async function generateImage(
   return results
 }
 
-function isCurrent(
-  previous: Buffer,
+/** Why an image's files no longer match its spec, or undefined when they do. */
+function staleness(
+  previous: Buffer | undefined,
   print: string,
-  paths: readonly { format: Format }[],
+  version: number,
+  paths: readonly { format: Format; path: string }[],
   existing: readonly (Buffer | undefined)[],
-): boolean {
+): string | undefined {
+  if (previous === undefined) return 'not generated yet'
   let meta: Metadata
   try {
     meta = JSON.parse(previous.toString('utf8')) as Metadata
   } catch {
-    return false
+    return 'its sidecar cannot be read'
   }
-  if (meta.fingerprint !== print) return false
-  return paths.every(({ format }, i) => {
+  if (meta.fingerprint !== print) {
+    const was = meta.algorithm?.version
+    return was !== undefined && was !== version
+      ? `algorithm changed from v${was} to v${version}`
+      : 'settings changed'
+  }
+  for (const [i, { format, path }] of paths.entries()) {
     const data = existing[i]
     const record = meta.files?.[format]
-    return data !== undefined && record !== undefined && sha256(data) === record.sha256
-  })
+    if (data === undefined) return `${basename(path)} is missing`
+    if (record === undefined || sha256(data) !== record.sha256) {
+      return `${basename(path)} does not match its sidecar`
+    }
+  }
+  return undefined
 }

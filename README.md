@@ -164,6 +164,8 @@ images: # optional: overrides for discovered images, matched by slug
 
 A new article folder gets its image on the next `molnar batch`, and existing ones report `unchanged`. Images listed under `images` that no folder matches are still generated. A folder name that can't be a slug is an error that names the path.
 
+`molnar batch --check` draws nothing. It compares each image's committed files with its sidecar and the config, lists any that are stale, and exits 1 if there are any. It never re-renders, so it gives the same answer on every platform, which makes it a good CI step when generated images are committed.
+
 molnar validates the whole config before it draws anything, and reports every problem along with the image's position, for example `images.2.density: Too big: expected number to be <=1`.
 
 `molnar algorithms [-c molnar.config.yaml]` lists the available algorithms with their versions and motifs.

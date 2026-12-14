@@ -1,6 +1,6 @@
 import type { BatchConfig } from './config.ts'
 import { UsageError } from './errors.ts'
-import { generateImage, type GeneratedFile } from './generate.ts'
+import { checkImage, generateImage, type CheckedImage, type GeneratedFile } from './generate.ts'
 import { outputPaths } from './output.ts'
 import { AlgorithmRegistry } from './registry.ts'
 
@@ -16,12 +16,8 @@ export interface BatchOptions {
   onImage?: (result: BatchImageResult) => void
 }
 
-/** Generates every image in a config, refusing configs where two images share an output file. */
-export async function runBatch(
-  config: BatchConfig,
-  { force = false, onImage }: BatchOptions = {},
-): Promise<BatchImageResult[]> {
-  const registry = new AlgorithmRegistry()
+/** Refuses configs where two images share an output file. */
+function refuseSharedOutputs(config: BatchConfig, registry: AlgorithmRegistry): void {
   const owners = new Map<string, number>()
   for (const [i, spec] of config.images.entries()) {
     const algorithm = registry.resolve(spec.algorithm)
@@ -30,8 +26,7 @@ export async function runBatch(
       { slug: spec.slug, algorithm: algorithm.id },
       config.dir,
     )
-    const paths = [...files.map(({ path }) => path), sidecar]
-    for (const path of paths) {
+    for (const path of [...files.map(({ path }) => path), sidecar]) {
       const owner = owners.get(path)
       if (owner !== undefined && owner !== i) {
         throw new UsageError(`images.${owner} and images.${i} both write ${path}`)
@@ -39,7 +34,15 @@ export async function runBatch(
       owners.set(path, i)
     }
   }
+}
 
+/** Generates every image in a config. */
+export async function runBatch(
+  config: BatchConfig,
+  { force = false, onImage }: BatchOptions = {},
+): Promise<BatchImageResult[]> {
+  const registry = new AlgorithmRegistry()
+  refuseSharedOutputs(config, registry)
   const results: BatchImageResult[] = []
   for (const spec of config.images) {
     const files = await generateImage(spec, { registry, cwd: config.dir, force })
@@ -48,6 +51,26 @@ export async function runBatch(
       files,
       status: files.some((f) => f.status === 'written') ? 'written' : 'unchanged',
     }
+    results.push(result)
+    onImage?.(result)
+  }
+  return results
+}
+
+export interface BatchCheckResult extends CheckedImage {
+  slug: string
+}
+
+/** Checks every image in a config against its committed files, drawing and writing nothing. */
+export async function checkBatch(
+  config: BatchConfig,
+  { onImage }: { onImage?: (result: BatchCheckResult) => void } = {},
+): Promise<BatchCheckResult[]> {
+  const registry = new AlgorithmRegistry()
+  refuseSharedOutputs(config, registry)
+  const results: BatchCheckResult[] = []
+  for (const spec of config.images) {
+    const result = { slug: spec.slug, ...(await checkImage(spec, { registry, cwd: config.dir })) }
     results.push(result)
     onImage?.(result)
   }
